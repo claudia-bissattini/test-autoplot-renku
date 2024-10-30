@@ -1,0 +1,9 @@
+**/__pycache__/
+**/Data/
+**/Graph_Export/
+**/Output/
+**/Recipe/data_for_dgbowl/
+.DS_Store
+*.pyc
+*.ipynb
+

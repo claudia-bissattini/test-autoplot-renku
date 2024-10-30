@@ -1,0 +1,64 @@
+"""
+This module contains auxiliary functions for that helps managing files such as clearing directories and copying files.
+"""
+import os
+import shutil
+from typing import Dict, List
+from .slicer import single, multiplex
+
+def clear_dir(output_dir: str) -> None:
+    """
+    Removes all directories in the specified output directory, 
+    except those named '.gitignore'.
+
+    Args:
+        output_dir (str): The path to the output directory to clean.
+
+    Returns:
+        None
+    """
+    for item in os.listdir(output_dir):
+        item_path = os.path.join(output_dir, item)
+        if os.path.isdir(item_path) and item != '.gitignore':
+            shutil.rmtree(item_path)
+
+
+def data_slicer(base_dir: str = 'Data/', show_error: bool = False) -> None:
+    """
+    Processes the data folders for yadg/dgpost status, printing the results for each unit.
+    
+    Args:
+        base_dir (str, optional): The base directory containing data folders. Defaults to 'Data/'.
+        show_error (bool, optional): Flag to indicate whether errors from single.stage_manager and multiplex.stage_manager
+        should be shown or not. Defaults to False.
+    
+    Returns:
+        None
+    """
+    print('Data slicing or preparation for yadg,dgpost status: \n')
+    
+    dirs = [d for d in os.listdir(base_dir) if d != '.DS_Store' and d != 'holder.gitignore']
+    
+    for file in sorted(dirs):
+        print('------------------------------------------------------------------')
+        print('Folder: ', file)
+        folder_path = os.path.join(base_dir, file)
+        
+        if file.startswith('Multiplex'):
+            status_report = multiplex.stage_manager(folder_path, folder_name=file, show_error=show_error)
+        else:
+            status_report = single.stage_manager(folder_path, folder_name=file, show_error=show_error)
+        
+        for unit, status in status_report.items():
+            print(f'Successfully sliced: {", ".join(status["pass"])}')
+            
+            if status["failed"]:
+                print(f'Failed to slice: {", ".join(status["failed"])}')
+
+            if status['proceed']:
+                print(f'{unit} will be subjected to yadg/dgpost')
+            else:
+                print(f'!! WARNING: {unit} will NOT be subjected to yadg/dgpost')
+            print()
+        
+        print('------------------------------------------------------------------')
