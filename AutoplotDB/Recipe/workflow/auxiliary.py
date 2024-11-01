@@ -6,6 +6,9 @@ import shutil
 from typing import Dict, List
 from .slicer import single, multiplex
 import zipfile
+import glob
+import subprocess
+
 
 def clear_dir(output_dir: str) -> None:
     """
@@ -90,3 +93,52 @@ def zip_folder(output_folder: str = './Output', zip_name: str = './Output/output
             zipf.write(file_path, arcname=arcname)
 
     print(f"Zipping complete. Archive saved as {zip_name}.")
+
+def unzip_and_organize(data_folder: str = "/home/jovyan/work/test-autoplotdb/AutoplotDB/Data") -> None:
+    """
+    Unzips all .zip files in a specified directory, maintaining the original folder structure for each file. 
+    Each zip file is unzipped to a temporary directory, then moved to a dedicated subfolder named after 
+    the zip file (excluding the .zip extension) within the main data folder.
+
+    Args:
+        data_folder (str, optional): Path to the directory containing .zip files. Defaults to 
+                                     "/home/jovyan/work/test-autoplotdb/AutoplotDB/Data".
+
+    Returns:
+        None
+    """
+    # Collect all .zip files in the directory
+    zip_files = glob.glob(f"{data_folder}/*.zip")
+
+    for zip_file in zip_files:
+        # Define a temporary extraction folder
+        temp_extract_folder = os.path.join(data_folder, "temp_extraction")
+        os.makedirs(temp_extract_folder, exist_ok=True)
+        
+        print(f"Unzipping {zip_file} into temporary directory...")
+
+        # Unzip into the temporary directory
+        with zipfile.ZipFile(zip_file, 'r') as zip_ref:
+            zip_ref.extractall(temp_extract_folder)
+
+        # Find the top-level folder within the temp extraction directory
+        extracted_items = os.listdir(temp_extract_folder)
+        if not extracted_items:
+            print(f"No files found in {zip_file}, skipping.")
+            shutil.rmtree(temp_extract_folder)
+            continue
+
+        extracted_folder = os.path.join(temp_extract_folder, extracted_items[0])
+        
+        # Move the extracted folder to the data folder with the original zip file's name
+        final_folder = os.path.join(data_folder, os.path.splitext(os.path.basename(zip_file))[0])
+        if os.path.exists(final_folder):
+            shutil.rmtree(final_folder)  # Clear out any existing folder with the same name
+        shutil.move(extracted_folder, final_folder)
+        print(f"Successfully moved contents to {final_folder}")
+        
+        # Delete the original zip file and temporary extraction folder
+        os.remove(zip_file)
+        shutil.rmtree(temp_extract_folder)
+        print(f"Deleted {zip_file} and cleaned up temporary files")
+
