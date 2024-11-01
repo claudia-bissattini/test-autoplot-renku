@@ -5,6 +5,7 @@ import os
 import shutil
 from typing import Dict, List
 from .slicer import single, multiplex
+import zipfile
 
 def clear_dir(output_dir: str) -> None:
     """
@@ -62,3 +63,30 @@ def data_slicer(base_dir: str = 'Data/', show_error: bool = False) -> None:
             print()
         
         print('------------------------------------------------------------------')
+
+def zip_folder(output_folder: str = './Output', zip_name: str = './Output/output.zip') -> None:
+    """
+    Compresses the specified folder into a ZIP archive, excluding designated files.
+
+    Args:
+        output_folder (str, optional): Path to the folder to compress. Defaults to './Output'.
+        zip_name (str, optional): Path and filename for the resulting ZIP archive. Defaults to './Output/output.zip'.
+
+    Returns:
+        None
+    """
+    # List files to be zipped, excluding holder.gitignore
+    files_to_zip = []
+    for root, _, files in os.walk(output_folder):
+        for file in files:
+            if file == "holder.gitignore":
+                continue
+            file_path = os.path.join(root, file)
+            files_to_zip.append((file_path, os.path.relpath(file_path, start=output_folder)))
+
+    # Create the ZIP file and add files from the pre-gathered list
+    with zipfile.ZipFile(zip_name, 'w', zipfile.ZIP_DEFLATED) as zipf:
+        for file_path, arcname in files_to_zip:
+            zipf.write(file_path, arcname=arcname)
+
+    print(f"Zipping complete. Archive saved as {zip_name}.")
