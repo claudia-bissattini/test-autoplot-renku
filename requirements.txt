@@ -1,4 +1,4 @@
-yadg
+https://github.com/NukP/yadg.git@quick_fix_btools
 pandas==2.0.3
 numpy==1.26.4
 git+https://github.com/dgbowl/dgpost.git@main#egg=dgpost
