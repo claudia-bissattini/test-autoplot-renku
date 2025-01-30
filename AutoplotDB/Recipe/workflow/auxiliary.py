@@ -96,9 +96,9 @@ def zip_folder(output_folder: str = './Output', zip_name: str = './Output/output
 
 def unzip_and_organize(data_folder: str = "/home/jovyan/work/test-autoplotdb/AutoplotDB/Data") -> None:
     """
-    Unzips all .zip files in a specified directory, maintaining the original folder structure 
-    for each file. Each zip file is unzipped to a temporary directory, then moved to a dedicated 
-    subfolder named after the zip file (excluding the .zip extension) within the main data folder.
+    Unzips all .zip files in a specified directory, ensuring correct extraction:
+    - If a ZIP contains a single folder with the same name as the ZIP, extract only its contents.
+    - If a ZIP contains multiple folders/files, extract them directly into data_folder.
     """
     # Collect all .zip files in the directory
     zip_files = glob.glob(f"{data_folder}/*.zip")
@@ -114,31 +114,34 @@ def unzip_and_organize(data_folder: str = "/home/jovyan/work/test-autoplotdb/Aut
         with zipfile.ZipFile(zip_file, 'r') as zip_ref:
             zip_ref.extractall(temp_extract_folder)
 
-        # Create the final folder named after the ZIP (without extension)
-        final_folder = os.path.join(data_folder, os.path.splitext(os.path.basename(zip_file))[0])
+        # Get ZIP file's base name (without .zip)
+        zip_name = os.path.splitext(os.path.basename(zip_file))[0]
 
-        # Clear out any existing folder with the same name
-        if os.path.exists(final_folder):
-            shutil.rmtree(final_folder)
-        
-        # Make sure final_folder exists
-        os.makedirs(final_folder, exist_ok=True)
-
-        # Move all extracted items into the final folder
+        # Get list of extracted items
         extracted_items = os.listdir(temp_extract_folder)
-        if not extracted_items:
-            print(f"No files found in {zip_file}, skipping.")
-            shutil.rmtree(temp_extract_folder)
-            continue
-        
-        for item in extracted_items:
-            source_path = os.path.join(temp_extract_folder, item)
-            target_path = os.path.join(data_folder, item)
-            shutil.move(source_path, target_path)
+
+        # Case 1: ZIP contains a single folder with the same name as the ZIP
+        if len(extracted_items) == 1 and extracted_items[0] == zip_name:
+            extracted_folder_path = os.path.join(temp_extract_folder, zip_name)
+            extracted_contents = os.listdir(extracted_folder_path)
+
+            final_folder = os.path.join(data_folder, zip_name)
+
+            # Remove any existing folder with the same name
+            if os.path.exists(final_folder):
+                shutil.rmtree(final_folder)
+
+            # Move the entire extracted folder to the main directory
+            shutil.move(extracted_folder_path, final_folder)
+
+        else:
+            # Case 2: ZIP contains multiple folders/files -> Extract them directly
+            for item in extracted_items:
+                shutil.move(os.path.join(temp_extract_folder, item), data_folder)
 
         # Delete the original zip file and temporary extraction folder
         os.remove(zip_file)
         shutil.rmtree(temp_extract_folder)
-        shutil.rmtree(final_folder)
-        print(f"Successfully moved contents to {final_folder} and deleted {zip_file}")
+
+        print(f"Successfully extracted {zip_file} into {data_folder}")
 
