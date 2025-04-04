@@ -162,7 +162,7 @@ def praser_pressure(folder_path):
         start_time_unix = int(time.mktime(start_time.timetuple()))
 
     # Slice and put the pressure file into individual folder
-    for unit_num in range(1, 9):
+    for unit_num in range(1, 13):
         try:
             df_p = pd.DataFrame()
             df_p.insert(0, "", raw_pressure["Time [s]"] + start_time_unix)
@@ -176,7 +176,7 @@ def praser_pressure(folder_path):
 def praser_temp(folder_path):
     raw_temp = pd.read_csv(glob.glob(os.path.join(folder_path, "*-temperature.csv"))[0])
 
-    for unit_num in range(1, 9):
+    for unit_num in range(1, 13):
         try:
             df_temp = pd.DataFrame()
             df_temp.insert(0, "", raw_temp["Unnamed: 0"])
