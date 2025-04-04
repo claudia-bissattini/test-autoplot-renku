@@ -85,7 +85,7 @@ def praser_temp(folder_path):
     # Create a new dataframe to transfer the desired data
     df_transfer = pd.DataFrame()
     df_transfer.insert(0, "", df_original["Unnamed: 0"])
-    for unit_num in range(1, 9):
+    for unit_num in range(1, 13):
         try:
             df_transfer.insert(1, "Cell temperature (C)", df_original[f"Unit {unit_num} Last (C)"])
         except:
