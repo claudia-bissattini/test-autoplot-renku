@@ -6,6 +6,7 @@ import glob
 import json
 import pytz
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import time
 import shutil
 import traceback
@@ -158,8 +159,12 @@ def praser_pressure(folder_path):
     with open(pressure_log, "r") as f:
         last_line = f.readlines()[-1]
         start_time_str = last_line.split(" Start Graph ")[0]
-        start_time = datetime.strptime(start_time_str, "%m/%d/%Y %H:%M:%S.%f")  # Updated format string
-        start_time_unix = int(time.mktime(start_time.timetuple()))
+        # parse without TZ ;  Fix for the RenKu version. 
+        start_time = datetime.strptime(start_time_str, "%m/%d/%Y %H:%M:%S.%f")
+        # attach Zurich timezone
+        start_time = start_time.replace(tzinfo=ZoneInfo("Europe/Zurich"))
+        # get correct Unix timestamp
+        start_time_unix = int(start_time.timestamp())
 
     # Slice and put the pressure file into individual folder
     for unit_num in range(1, 13):
