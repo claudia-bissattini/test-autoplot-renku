@@ -5,6 +5,7 @@ import pandas as pd
 import datetime
 from datetime import datetime, timedelta
 import time
+from zoneinfo import ZoneInfo
 import pytz
 import zipfile
 import json
@@ -109,8 +110,12 @@ def praser_pressure(folder_path):
     with open(pressure_log_files[0], "r") as f:
         last_line = f.readlines()[-1]
         start_time_str = last_line.split(" Start Graph ")[0]
-        start_time = datetime.strptime(start_time_str, "%m/%d/%Y %H:%M:%S.%f")  # Updated format string
-        start_time_unix = int(time.mktime(start_time.timetuple()))
+        # parse without TZ; This is needed as the Renku server is set to be at UTC time. 
+        start_time = datetime.strptime(start_time_str, "%m/%d/%Y %H:%M:%S.%f")
+        # attach Zurich timezone
+        start_time = start_time.replace(tzinfo=ZoneInfo("Europe/Zurich"))
+        # get correct Unix timestamp
+        start_time_unix = int(start_time.timestamp())
 
     reactor_columns = [col for col in pressure_df.columns if "Gas(Read)[mbar]" in col or "Liquid(Read)[mbar]" in col]
 
